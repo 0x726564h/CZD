@@ -148,7 +148,7 @@ Fill in the following settings:
 | **Environment** | `Node` |
 | **Region** | Select closest to your users |
 | **Branch** | `main` (or your deployment branch) |
-| **Build Command** | `npm install && npm run build` |
+| **Build Command** | `npm ci --include=dev && npm run build` |
 | **Start Command** | `npm start` |
 | **Instance Type** | `Free` (or upgrade as needed) |
 
@@ -156,15 +156,18 @@ Fill in the following settings:
 In the **"Environment"** section, add:
 
 ```env
-NODE_ENV=production
 VITE_DISGUISE_MODE=true
 ```
 
+**Important:** Do NOT set `NODE_ENV=production` as an environment variable. The build script needs `devDependencies` to compile Vite. The production environment will be set automatically.
+
 **Optional environment variables:**
 ```env
-VITE_PATTERN_CODE=0-4-8            # Custom unlock pattern
+VITE_PATTERN_CODE=0-4-8            # Custom unlock pattern (e.g., 0-4-8)
 VITE_DEBUG_MODE=false               # Disable debug logs
 ```
+
+> ⚠️ **Note about NODE_ENV:** Even though the app runs in production mode, do NOT add `NODE_ENV=production` to Render's environment variables. This would prevent npm from installing dev dependencies during the build, causing the build to fail with "Cannot find module 'vite'" error.
 
 #### 5. Deploy
 1. Click **"Create Web Service"**
@@ -222,6 +225,14 @@ To use a custom domain:
 ### Troubleshooting Deployment
 
 #### Build Fails
+
+**Error: "Cannot find module 'vite'"**
+- This happens if `NODE_ENV=production` is set during build
+- **Solution:** Use the correct build command: `npm ci --include=dev && npm run build`
+- Remove `NODE_ENV=production` from Render's environment variables
+- Render will use `npm install --production` if NODE_ENV is set, skipping devDependencies
+
+**Other build issues:**
 ```bash
 # Check for TypeScript errors
 npm run check
@@ -229,11 +240,13 @@ npm run check
 # Ensure Node version compatibility
 node --version  # Should be 18+
 
-# Clean install and rebuild
+# Clean install and rebuild locally
 rm -rf node_modules dist
 npm install
 npm run build
 ```
+
+If still failing, check Render logs for the exact error message.
 
 #### App Won't Start
 - Check logs: Render Dashboard → Logs tab
