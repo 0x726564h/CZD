@@ -131,12 +131,14 @@ git commit -m "Ready for deployment to Render"
 git push origin main
 ```
 
-#### 2. Create a Render Service
-1. Log in to [Render Dashboard](https://dashboard.render.com)
+#### 2. Create a Render Service via GitHub
+1. Visit [Render Dashboard](https://dashboard.render.com)
 2. Click **"New +"** → Select **"Web Service"**
-3. Connect your GitHub repository:
-   - Authorize Render to access your GitHub account
-   - Select the Camera ZeroDay repository
+3. **Connect GitHub:**
+   - When prompted, click **"GitHub"** 
+   - Authorize Render to access your GitHub repositories
+   - You'll be redirected back to Render showing your repos
+   - Select the **Camera ZeroDay** repository
    - Click **"Connect"**
 
 #### 3. Configure Build Settings
@@ -170,10 +172,13 @@ VITE_DEBUG_MODE=false               # Disable debug logs
 > ⚠️ **Note about NODE_ENV:** Even though the app runs in production mode, do NOT add `NODE_ENV=production` to Render's environment variables. This would prevent npm from installing dev dependencies during the build, causing the build to fail with "Cannot find module 'vite'" error.
 
 #### 5. Deploy
-1. Click **"Create Web Service"**
-2. Render will automatically start building
-3. Monitor the deployment in the **"Logs"** tab
-4. Once deployed, you'll get a URL like: `https://camera-zeroday.onrender.com`
+1. Review all settings one more time
+2. Click **"Create Web Service"**
+3. Render will automatically start building (~2-3 minutes)
+4. Monitor the deployment in the **"Logs"** tab
+5. Once deployed, you'll get a URL like: `https://camera-zeroday.onrender.com`
+
+**Deployment is complete!** Your app is now live and publicly accessible.
 
 ### Build Output
 The build process creates:
@@ -265,15 +270,39 @@ If still failing, check Render logs for the exact error message.
 - Service Worker must register successfully
 - Check browser console for SW errors
 
-### Continuous Deployment
-Render automatically redeploys when you push to GitHub:
-1. Make changes locally
-2. Commit and push to main branch
-3. Render automatically rebuilds and redeploys
-4. No manual steps required
+### Automatic Deployments & Git Integration
+Render automatically redeploys when you push to the linked branch (default: `main`):
 
-To disable auto-deploy:
-- Go to **"Settings"** → **"Auto-Deploy"** → Toggle off
+**How it works:**
+1. Make changes locally
+2. Commit and push to `main` branch
+3. Render detects the push via GitHub webhook
+4. Automatically rebuilds and redeploys the app
+5. Your changes are live in ~2-3 minutes
+
+**To disable auto-deploy:**
+- Go to **Service Settings** → **"Auto-Deploy"** → Toggle off
+- Manual deploys can still be triggered from the Dashboard
+
+**Pull Request Previews (Optional):**
+Render can automatically create preview instances for pull requests:
+- Each PR gets its own preview URL
+- Useful for testing changes before merging
+- Enable in **"Settings"** → **"Preview Instances"** → **"Preview PR"**
+
+### GitHub App Permissions
+If Render can't access your repository, you may need to fix GitHub app permissions:
+
+1. Visit [github.com/apps/render/installations/new](https://github.com/apps/render/installations/new)
+2. Check **"Repository access"** section
+3. Ensure Camera ZeroDay repository is included
+4. Grant necessary permissions (read code, manage webhooks)
+5. Return to Render Dashboard and retry deploy
+
+**Common Issues:**
+- Repository was made private after connecting
+- GitHub app access revoked
+- Repository moved to different organization
 
 ### Monitoring & Logs
 View deployment logs:
@@ -290,6 +319,19 @@ const isProduction = import.meta.env.MODE === 'production';
 const disguiseMode = import.meta.env.VITE_DISGUISE_MODE === 'true';
 ```
 
+### Quick Deployment Checklist
+Before deploying to Render, ensure you have:
+
+- [ ] GitHub account with repository pushed to main branch
+- [ ] Render.com account created
+- [ ] Build Command: `npm ci --include=dev && npm run build`
+- [ ] Start Command: `npm start`
+- [ ] Only `VITE_DISGUISE_MODE=true` in environment variables
+- [ ] NO `NODE_ENV=production` in Render environment
+- [ ] Optional: `VITE_PATTERN_CODE` for custom pattern
+- [ ] GitHub connection authorized and tested
+- [ ] Free tier or paid plan selected based on needs
+
 ### Upgrading Beyond Free Tier
 
 When ready to upgrade from free tier:
@@ -301,6 +343,18 @@ When ready to upgrade from free tier:
 - **Starter**: $7/month — Good for testing, occasional use
 - **Standard**: $12/month — Recommended for production
 - **Pro**: $19/month — For high traffic
+
+### Key Differences from Local Development
+
+| Aspect | Local | Render |
+|--------|-------|--------|
+| **Build Command** | `npm run build` | `npm ci --include=dev && npm run build` |
+| **Environment** | Development | Production (auto) |
+| **Data Storage** | Browser IndexedDB | Browser IndexedDB (same) |
+| **Cold Start** | Instant | 30s on free tier (first request) |
+| **HTTPS** | http://localhost:5000 | ✅ Automatic |
+| **Camera API** | Works on localhost | ✅ Works over HTTPS |
+| **Offline Mode** | Works offline | ✅ Service Worker caches everything |
 
 ---
 
