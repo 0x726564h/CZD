@@ -97,12 +97,27 @@ cd camerazeroday
 # Install dependencies
 npm install
 
-# Start development server
+# Start development server (with hot reload)
 npm run dev
-
-# Build for production
-npm run build
 ```
+
+#### Option 3: Production Build (Local Testing)
+To test the production build locally before deploying to Render:
+
+```bash
+# Install dependencies
+npm install
+
+# Build the project
+npm run build
+
+# Start production server
+npm start
+```
+
+**Note:** The build step must be run before `npm start` because it creates the `dist/` folder with compiled assets. On Render, this happens automatically during deployment.
+
+The production server runs at `http://localhost:5000` with compiled frontend and backend.
 
 ### First Launch
 1. **Permissions** — Grant access to camera, GPS, and device motion
@@ -254,9 +269,18 @@ npm run build
 If still failing, check Render logs for the exact error message.
 
 #### App Won't Start
-- Check logs: Render Dashboard → Logs tab
-- Ensure `npm start` command is correct: `NODE_ENV=production node dist/index.cjs`
-- Verify `package.json` has build and start scripts
+
+**Error: "Cannot find module 'dist/index.cjs'"**
+- This means the build process didn't run successfully
+- **Solution:** Check the build logs in Render Dashboard
+- Ensure Build Command is: `npm ci --include=dev && npm run build`
+- If the build command is missing, add it in Service Settings
+
+**Other start issues:**
+- Check logs: Render Dashboard → "Logs" tab
+- Ensure Start Command is: `npm start`
+- Verify `package.json` has build and start scripts defined
+- Look for specific error messages in the logs
 
 #### Camera/GPS Not Working
 - Camera API requires HTTPS (Render provides this)
