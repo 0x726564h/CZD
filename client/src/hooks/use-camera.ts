@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { formatCoordinate, formatAltitude, formatAccuracy, formatCoordinatesWithAccuracy } from "./use-geolocation";
+import { formatAltitude, formatAccuracy, formatCoordinatesWithAccuracy } from "./use-geolocation";
 import { formatHeading, getCardinalDirection, formatTilt } from "./use-orientation";
 import type { ReticleConfig } from "@shared/schema";
 

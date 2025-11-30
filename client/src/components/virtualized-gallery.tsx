@@ -43,13 +43,13 @@ const SCROLLBAR_WIDTH = 17;
 
 type PhotoListItemProps = RowComponentProps<PhotoListItemData>;
 
-const PhotoListItem = memo(function PhotoListItem({
+function PhotoListItemBase({
   index,
   style,
   photos,
   onPhotoClick,
   onDeleteClick,
-}: PhotoListItemProps) {
+}: PhotoListItemProps): React.ReactElement {
   const { t } = useI18n();
   const photo = photos[index];
 
@@ -94,11 +94,13 @@ const PhotoListItem = memo(function PhotoListItem({
       </Card>
     </div>
   );
-});
+}
+
+const PhotoListItem = memo(PhotoListItemBase) as typeof PhotoListItemBase;
 
 type PhotoGridCellProps = CellComponentProps<PhotoGridItemData>;
 
-const PhotoGridCell = memo(function PhotoGridCell({
+function PhotoGridCellBase({
   columnIndex,
   rowIndex,
   style,
@@ -106,7 +108,7 @@ const PhotoGridCell = memo(function PhotoGridCell({
   columnCount,
   onPhotoClick,
   onDeleteClick,
-}: PhotoGridCellProps) {
+}: PhotoGridCellProps): React.ReactElement {
   const { t } = useI18n();
   const photoIndex = rowIndex * columnCount + columnIndex;
   const photo = photos[photoIndex];
@@ -147,7 +149,9 @@ const PhotoGridCell = memo(function PhotoGridCell({
       </Card>
     </div>
   );
-});
+}
+
+const PhotoGridCell = memo(PhotoGridCellBase) as typeof PhotoGridCellBase;
 
 export function VirtualizedPhotoList({
   photos,

@@ -1,10 +1,10 @@
-import { useEffect, useCallback, useRef, memo, useMemo } from "react";
+import { useEffect, useRef, memo, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RefreshCw, Trophy, ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { GESTURE } from "@/lib/constants";
-import { useGame2048, type Grid } from "@/hooks/use-game-2048";
+import { useGame2048 } from "@/hooks/use-game-2048";
 import { useSecretGesture } from "@/hooks/use-secret-gesture";
 import { usePWABanner } from "@/hooks/use-pwa-banner";
 import { PatternOverlay } from "@/components/pattern-overlay";
