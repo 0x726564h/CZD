@@ -1240,3 +1240,105 @@ const formatted = useFormattedDate(photo.metadata.timestamp, { style: 'long' });
 ✅ 31 unit tests passing
 ✅ Application running on port 5000
 ✅ No LSP errors or hardcoded strings remaining
+
+---
+
+## Session 15 Audit (New Issues Found)
+**Comprehensive audit performed. NEW issues identified:**
+
+### 1. Photo Navigation Duplication (NEW - Section 1.7)
+**Location:** `client/src/pages/photo-detail.tsx` (lines 32-56)
+**Problem:** PhotoDetailPage fetches `getPhotoIds("newest")` on every navigation. This duplicates gallery logic and causes unnecessary IndexedDB scans, scaling poorly with large photo collections.
+**Recommendation:** Create a shared `usePhotoNavigator` hook that caches photo IDs and exposes prev/next navigation helpers.
+
+- [ ] Create `usePhotoNavigator()` hook in `client/src/hooks/use-photo-navigator.ts`
+- [ ] Implement cached ID list with invalidation on photo add/delete
+- [ ] Expose `goToNext()`, `goToPrevious()`, `currentIndex`, `total` helpers
+- [ ] Refactor PhotoDetailPage to use the new hook
+- [ ] Remove direct `getPhotoIds()` call from PhotoDetailPage
+
+### 2. Missing AbortController in Photo Loading Effect (NEW - Section 6.6)
+**Location:** `client/src/pages/photo-detail.tsx` (lines 32-56)
+**Problem:** The `loadPhoto` async effect lacks cancellation guards. Rapid route changes can trigger `setState` on an unmounted component, causing memory leaks and React warnings.
+**Recommendation:** Add AbortController or cancelled flag to prevent state updates after unmount.
+
+- [ ] Add `AbortController` or `cancelled` flag to loadPhoto effect
+- [ ] Integrate cancellation with `usePhotoNavigator` hook
+- [ ] Return cleanup function from useEffect
+
+### 3. Remaining `any` Type Usage (NEW - Section 4.6)
+**Location:** Multiple files
+**Problem:** Two instances of `any` type found:
+
+| Location | Usage | Fix |
+|----------|-------|-----|
+| `error-boundary.tsx:79` | `ErrorBoundaryContent({ error, onRetry, onResetForNavigation }: any)` | Create `ErrorBoundaryContentProps` interface |
+| `metadata-overlay.tsx:20` | `function formatLastUpdate(lastUpdate: number \| undefined, t: any)` | Import and use `Translations` type from i18n |
+
+**Recommendation:** Replace `any` with proper typed interfaces.
+
+- [ ] Create `ErrorBoundaryContentProps` interface in error-boundary.tsx
+- [ ] Import `Translations` type and use in metadata-overlay.tsx
+- [ ] Verify no runtime errors after changes
+
+### 4. use-camera.ts Still Large (Section 7.4 - Update)
+**Location:** `client/src/hooks/use-camera.ts` (620 lines)
+**Problem:** File contains ~400 lines of canvas drawing helper functions (drawMapPinIcon, drawCompassIcon, etc.) mixed with camera hook logic.
+**Recommendation:** Extract canvas drawing utilities to separate module.
+
+- [ ] Create `client/src/lib/canvas-icons.ts` for icon drawing functions
+- [ ] Extract `drawMapPinIcon`, `drawCompassIcon`, `drawMountainIcon`, etc.
+- [ ] Create `drawMetadataWatermark()` utility function
+- [ ] Reduce use-camera.ts to ~200 lines focused on camera logic only
+
+### 5. Loading Spinner UI Duplication (NEW - Section 1.8)
+**Location:** Multiple pages
+**Problem:** Similar loading spinner patterns across pages:
+- `photo-detail.tsx:151-157` - Full page spinner
+- `camera/components/CameraViewfinder.tsx:100-110` - LoadingOverlay component  
+- `gallery/index.tsx` - Loading state handling
+
+**Recommendation:** Create a shared `<PageLoader />` component.
+
+- [ ] Create `<PageLoader />` component in `client/src/components/page-loader.tsx`
+- [ ] Support variants: fullscreen, inline, overlay
+- [ ] Refactor photo-detail.tsx to use PageLoader
+- [ ] Consider extracting to design system
+
+### 6. getAllPhotos Called Multiple Times (Section 5.5 - Observation)
+**Location:** `client/src/lib/db.ts`
+**Problem:** `getAllPhotos()` is called by multiple functions internally:
+- `getPhotoIds()` - could iterate only IDs
+- `getPhotosByFolder()` - could use index
+- `getFolderCounts()` - could use cursor without full load
+- `getAllFolders()` - could use index
+
+**Note:** This is an optimization opportunity for very large galleries (1000+ photos).
+**Priority:** Low - Current implementation is sufficient for typical use cases.
+
+- [ ] Consider adding `getPhotoIdsOnly()` using cursor for IDs only
+- [ ] Consider folder index for folder-based queries
+
+---
+
+### Session 15 Checklist Summary:
+
+**High Priority:**
+- [ ] 1.7 Create usePhotoNavigator hook (eliminates redundant DB calls)
+- [ ] 6.6 Add AbortController to photo loading effect (prevents memory leaks)
+- [ ] 4.6 Fix remaining `any` types (type safety)
+
+**Medium Priority:**
+- [ ] 7.4 Extract canvas drawing utilities from use-camera.ts (code organization)
+- [ ] 1.8 Create shared PageLoader component (UI consistency)
+
+**Low Priority:**
+- [ ] 5.5 Optimize getAllPhotos internal usage (performance for large galleries)
+
+### Current Project Status:
+✅ 31 unit tests passing
+✅ TypeScript compilation passes with strict checks
+✅ Application running on port 5000
+✅ No @ts-ignore or @ts-expect-error usage
+⚠️ 2 instances of `any` type remaining (to be fixed)
+⚠️ use-camera.ts at 620 lines (extraction opportunity)
