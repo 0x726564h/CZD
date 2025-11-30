@@ -1,5 +1,5 @@
 import { memo, RefObject } from "react";
-import { Camera } from "lucide-react";
+import { Camera, Drama } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Reticle } from "@/components/reticles";
 import { MetadataOverlay } from "@/components/metadata-overlay";
@@ -28,6 +28,8 @@ interface CameraViewfinderProps {
   };
   watermarkScale: number;
   accuracyLimit: number;
+  showMaskButton?: boolean;
+  onMask?: () => void;
 }
 
 export const CameraViewfinder = memo(function CameraViewfinder({
@@ -43,6 +45,8 @@ export const CameraViewfinder = memo(function CameraViewfinder({
   orientationData,
   watermarkScale,
   accuracyLimit,
+  showMaskButton,
+  onMask,
 }: CameraViewfinderProps) {
   return (
     <div className="relative flex-1 overflow-hidden">
@@ -76,6 +80,18 @@ export const CameraViewfinder = memo(function CameraViewfinder({
           scale={watermarkScale}
           accuracyLimit={accuracyLimit}
         />
+      )}
+
+      {showMaskButton && onMask && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="absolute right-4 top-32 z-30 rounded-md bg-amber-500/30 text-amber-400 hover:bg-amber-500/50 w-12 h-12 safe-top"
+          onClick={onMask}
+          data-testid="button-mask"
+        >
+          <Drama className="w-6 h-6" />
+        </Button>
       )}
     </div>
   );

@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Camera, Settings, Image, Gamepad2, FileText, Cloud } from "lucide-react";
+import { Camera, Settings, Image, FileText, Cloud } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 
@@ -8,7 +8,6 @@ interface CameraControlsProps {
   onNavigateGallery: () => void;
   onNavigateSettings: () => void;
   onOpenNote: () => void;
-  onMask: () => void;
   isReady: boolean;
   isCapturing: boolean;
   accuracyBlocked: boolean;
@@ -16,7 +15,6 @@ interface CameraControlsProps {
   lastPhotoThumb: string | null;
   photoCount: number;
   cloudCount: number;
-  showMaskButton: boolean;
 }
 
 export const CameraControls = memo(function CameraControls({
@@ -24,7 +22,6 @@ export const CameraControls = memo(function CameraControls({
   onNavigateGallery,
   onNavigateSettings,
   onOpenNote,
-  onMask,
   isReady,
   isCapturing,
   accuracyBlocked,
@@ -32,7 +29,6 @@ export const CameraControls = memo(function CameraControls({
   lastPhotoThumb,
   photoCount,
   cloudCount,
-  showMaskButton,
 }: CameraControlsProps) {
   return (
     <div className="bg-black/80 backdrop-blur-sm safe-bottom z-10">
@@ -54,9 +50,7 @@ export const CameraControls = memo(function CameraControls({
         <RightControls
           onOpenNote={onOpenNote}
           onNavigateSettings={onNavigateSettings}
-          onMask={onMask}
           hasNote={hasNote}
-          showMaskButton={showMaskButton}
         />
       </div>
     </div>
@@ -167,32 +161,16 @@ const GalleryButton = memo(function GalleryButton({
 interface RightControlsProps {
   onOpenNote: () => void;
   onNavigateSettings: () => void;
-  onMask: () => void;
   hasNote: boolean;
-  showMaskButton: boolean;
 }
 
 const RightControls = memo(function RightControls({
   onOpenNote,
   onNavigateSettings,
-  onMask,
   hasNote,
-  showMaskButton,
 }: RightControlsProps) {
   return (
     <div className="absolute right-4 flex items-center gap-2">
-      {showMaskButton && (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="rounded-md bg-amber-500/30 text-amber-400 hover:bg-amber-500/50 aspect-square w-14 h-14"
-          onClick={onMask}
-          data-testid="button-mask"
-        >
-          <Gamepad2 className="w-7 h-7" />
-        </Button>
-      )}
-
       <Button
         variant="ghost"
         size="icon"

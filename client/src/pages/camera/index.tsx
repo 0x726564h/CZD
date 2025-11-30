@@ -282,6 +282,8 @@ export default function CameraPage() {
         orientationData={orientationData}
         watermarkScale={settings.watermarkScale || 100}
         accuracyLimit={settings.accuracyLimit || 20}
+        showMaskButton={disguiseSettings.enabled}
+        onMask={handleMask}
       />
 
       <CameraControls
@@ -289,7 +291,6 @@ export default function CameraPage() {
         onNavigateGallery={handleNavigateGallery}
         onNavigateSettings={handleNavigateSettings}
         onOpenNote={handleOpenNote}
-        onMask={handleMask}
         isReady={isReady}
         isCapturing={isCapturing}
         accuracyBlocked={accuracyBlocked}
@@ -297,7 +298,6 @@ export default function CameraPage() {
         lastPhotoThumb={lastPhotoThumb}
         photoCount={photoCount}
         cloudCount={cloudCount}
-        showMaskButton={disguiseSettings.enabled}
       />
 
       <PhotoNoteDialog
