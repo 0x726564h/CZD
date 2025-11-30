@@ -42,6 +42,11 @@ export function loadDisguiseSettings(): DisguiseSettings {
     return { ...defaultSettings, enabled: true };
   }
   
+  // Guard against non-browser environments (SSR/prerender/tests)
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return defaultSettings;
+  }
+  
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
