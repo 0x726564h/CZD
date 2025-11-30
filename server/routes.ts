@@ -3,7 +3,7 @@ import { type Server } from "http";
 
 export async function registerRoutes(
   httpServer: Server,
-  app: Express
+  _app: Express
 ): Promise<Server> {
   // Camera ZeroDay is a client-only PWA application
   // No API routes are needed - all data is stored in IndexedDB

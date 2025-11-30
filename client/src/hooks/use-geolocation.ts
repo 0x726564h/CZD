@@ -191,7 +191,7 @@ export function useGeolocation(enabled: boolean = true): UseGeolocationReturn {
 }
 
 // Format coordinates for display in decimal degrees format
-export function formatCoordinate(value: number | null, type: "lat" | "lon"): string {
+export function formatCoordinate(value: number | null, _type: "lat" | "lon"): string {
   if (value === null) return "---°--'--\"";
   
   const formatted = value.toFixed(5);
