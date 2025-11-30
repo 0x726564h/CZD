@@ -86,7 +86,7 @@ export const CameraViewfinder = memo(function CameraViewfinder({
         <Button
           variant="ghost"
           size="icon"
-          className="absolute right-4 top-32 z-30 rounded-md bg-amber-500/30 text-amber-400 hover:bg-amber-500/50 w-12 h-12 safe-top"
+          className="absolute left-4 top-32 z-30 rounded-md bg-amber-500/30 text-amber-400 hover:bg-amber-500/50 w-12 h-12 safe-top"
           onClick={onMask}
           data-testid="button-mask"
         >
