@@ -156,8 +156,19 @@ git push origin main
    - Select the **Camera ZeroDay** repository
    - Click **"Connect"**
 
-#### 3. Configure Build Settings
-Fill in the following settings:
+#### 3. Automatic Configuration (Recommended)
+The project includes a **`render.yaml`** file that automatically configures everything:
+
+- ✅ Build Command: `npm ci --include=dev && npm run build`
+- ✅ Start Command: `npm start`
+- ✅ Environment: Node.js
+- ✅ Plan: Free tier
+- ✅ Environment Variables: `VITE_DISGUISE_MODE=true`
+
+**Render automatically detects and uses this file.** Just continue to the next step!
+
+#### 4. Manual Configuration (If render.yaml doesn't work)
+If Render doesn't automatically detect the config, fill in these settings manually:
 
 | Setting | Value |
 |---------|-------|
@@ -169,14 +180,12 @@ Fill in the following settings:
 | **Start Command** | `npm start` |
 | **Instance Type** | `Free` (or upgrade as needed) |
 
-#### 4. Add Environment Variables
-In the **"Environment"** section, add:
+#### 5. Add Environment Variables
+In the **"Environment"** section, add ONLY:
 
 ```env
 VITE_DISGUISE_MODE=true
 ```
-
-**Important:** Do NOT set `NODE_ENV=production` as an environment variable. The build script needs `devDependencies` to compile Vite. The production environment will be set automatically.
 
 **Optional environment variables:**
 ```env
@@ -184,9 +193,9 @@ VITE_PATTERN_CODE=0-4-8            # Custom unlock pattern (e.g., 0-4-8)
 VITE_DEBUG_MODE=false               # Disable debug logs
 ```
 
-> ⚠️ **Note about NODE_ENV:** Even though the app runs in production mode, do NOT add `NODE_ENV=production` to Render's environment variables. This would prevent npm from installing dev dependencies during the build, causing the build to fail with "Cannot find module 'vite'" error.
+> ⚠️ **Important:** Do NOT set `NODE_ENV=production`. The build script needs `devDependencies` to compile Vite. The production environment will be set automatically.
 
-#### 5. Deploy
+#### 6. Deploy
 1. Review all settings one more time
 2. Click **"Create Web Service"**
 3. Render will automatically start building (~2-3 minutes)
