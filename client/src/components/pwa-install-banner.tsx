@@ -39,9 +39,9 @@ export const PWAInstallBanner = memo(function PWAInstallBanner({
             {showIOSInstructions ? (
               <div className="flex items-center gap-1 mt-2 text-white/90">
                 <Share2 className="w-4 h-4" />
-                <span className="text-xs font-medium">Share</span>
+                <span className="text-xs font-medium">{t.game2048.pwaShare}</span>
                 <span className="text-white/60 mx-1">→</span>
-                <span className="text-xs font-medium">Add to Home Screen</span>
+                <span className="text-xs font-medium">{t.game2048.pwaAddToHomeScreen}</span>
               </div>
             ) : (
               <div className="flex gap-2 mt-3">

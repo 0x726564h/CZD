@@ -204,6 +204,11 @@ export const en = {
       minute: "1 minute",
       minutes: "{count} minutes",
       min: "min",
+      drawYourPattern: "Draw Your Pattern",
+      confirmYourPattern: "Confirm Your Pattern",
+      patternDrawHint: "Connect at least 4 dots to create your secret pattern",
+      patternConfirmHint: "Draw the same pattern again to confirm",
+      patternsDontMatch: "Patterns don't match. Try again.",
     },
     
     pwa: {
@@ -258,6 +263,8 @@ export const en = {
     pwaInstall: "Install",
     pwaNotNow: "Not now",
     pwaIosHint: "Tap Share then \"Add to Home Screen\"",
+    pwaShare: "Share",
+    pwaAddToHomeScreen: "Add to Home Screen",
   },
   
   errors: {

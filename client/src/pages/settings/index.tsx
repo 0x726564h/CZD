@@ -320,12 +320,12 @@ export default function SettingsPage() {
         <DialogContent data-testid="pattern-setup-dialog" className="w-full max-w-sm">
           <DialogHeader>
             <DialogTitle>
-              {patternStep === 'draw' ? 'Draw Your Pattern' : 'Confirm Your Pattern'}
+              {patternStep === 'draw' ? t.settings.disguise.drawYourPattern : t.settings.disguise.confirmYourPattern}
             </DialogTitle>
             <DialogDescription>
               {patternStep === 'draw' 
-                ? 'Connect at least 4 dots to create your secret pattern'
-                : 'Draw the same pattern again to confirm'}
+                ? t.settings.disguise.patternDrawHint
+                : t.settings.disguise.patternConfirmHint}
             </DialogDescription>
           </DialogHeader>
           
@@ -342,7 +342,7 @@ export default function SettingsPage() {
             
             {patternError && (
               <p className="text-sm text-destructive">
-                Patterns don't match. Try again.
+                {t.settings.disguise.patternsDontMatch}
               </p>
             )}
           </div>
@@ -358,7 +358,7 @@ export default function SettingsPage() {
                 }}
                 data-testid="button-pattern-back"
               >
-                Back
+                {t.common.back}
               </Button>
             )}
             <Button
@@ -366,7 +366,7 @@ export default function SettingsPage() {
               onClick={handleCancelPatternSetup}
               data-testid="button-pattern-cancel"
             >
-              Cancel
+              {t.common.cancel}
             </Button>
           </div>
         </DialogContent>

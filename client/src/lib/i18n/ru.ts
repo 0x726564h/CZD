@@ -206,6 +206,11 @@ export const ru: Translations = {
       minute: "1 минута",
       minutes: "{count} минут",
       min: "мин",
+      drawYourPattern: "Нарисуйте паттерн",
+      confirmYourPattern: "Подтвердите паттерн",
+      patternDrawHint: "Соедините минимум 4 точки для создания секретного паттерна",
+      patternConfirmHint: "Нарисуйте паттерн снова для подтверждения",
+      patternsDontMatch: "Паттерны не совпадают. Попробуйте снова.",
     },
     
     pwa: {
@@ -260,6 +265,8 @@ export const ru: Translations = {
     pwaInstall: "Установить",
     pwaNotNow: "Не сейчас",
     pwaIosHint: "Нажмите «Поделиться», затем «На экран Домой»",
+    pwaShare: "Поделиться",
+    pwaAddToHomeScreen: "На экран Домой",
   },
   
   errors: {
