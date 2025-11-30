@@ -23,6 +23,7 @@ interface DisguiseContextType {
 const DisguiseContext = createContext<DisguiseContextType | null>(null);
 
 const STORAGE_KEY = "camera-zeroday-disguise";
+const UNLOCKED_KEY = "camera-zeroday-unlocked";
 const FAVICON_CAMERA = "/favicon.svg";
 const FAVICON_GAME = "/game-icon.svg";
 
@@ -69,6 +70,29 @@ function saveSettings(settings: DisguiseSettings): void {
   }
 }
 
+function loadUnlockedState(): boolean {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return false;
+  }
+  
+  try {
+    return localStorage.getItem(UNLOCKED_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function saveUnlockedState(unlocked: boolean): void {
+  try {
+    if (unlocked) {
+      localStorage.setItem(UNLOCKED_KEY, 'true');
+    } else {
+      localStorage.removeItem(UNLOCKED_KEY);
+    }
+  } catch {
+  }
+}
+
 function updateFavicon(isDisguised: boolean): void {
   const link = document.querySelector("link[rel~='icon']") as HTMLLinkElement;
   if (link) {
@@ -84,13 +108,19 @@ export function DisguiseProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<DisguiseSettings>(loadDisguiseSettings);
   const [isDisguised, setIsDisguised] = useState(() => {
     const saved = loadDisguiseSettings();
-    return saved.enabled;
+    // If disguise is enabled, check if user has unlocked it previously
+    if (saved.enabled) {
+      const wasUnlocked = loadUnlockedState();
+      return !wasUnlocked; // If was unlocked, don't show disguise
+    }
+    return false;
   });
   
   const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
   
   const showCamera = useCallback(() => {
     setIsDisguised(false);
+    saveUnlockedState(true);
     updateFavicon(false);
     updateTitle(false);
   }, []);
@@ -98,6 +128,7 @@ export function DisguiseProvider({ children }: { children: ReactNode }) {
   const hideCamera = useCallback(() => {
     if (!settings.enabled) return;
     setIsDisguised(true);
+    saveUnlockedState(false);
     updateFavicon(true);
     updateTitle(true);
   }, [settings.enabled]);
@@ -105,6 +136,7 @@ export function DisguiseProvider({ children }: { children: ReactNode }) {
   const toggleDisguise = useCallback(() => {
     setIsDisguised(prev => {
       const newValue = !prev;
+      saveUnlockedState(!newValue);
       updateFavicon(newValue);
       updateTitle(newValue);
       return newValue;
@@ -124,10 +156,12 @@ export function DisguiseProvider({ children }: { children: ReactNode }) {
       if ('enabled' in updates) {
         if (updates.enabled) {
           setIsDisguised(true);
+          saveUnlockedState(false);
           updateFavicon(true);
           updateTitle(true);
         } else {
           setIsDisguised(false);
+          saveUnlockedState(false);
           updateFavicon(false);
           updateTitle(false);
         }
