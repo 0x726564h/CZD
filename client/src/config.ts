@@ -29,7 +29,7 @@ export const CONFIG = {
   // === AUTO-LOCK CONFIGURATION ===
   // Minutes of inactivity before camera automatically hides when disguise mode is enabled
   // Set to 0 to disable auto-lock
-  AUTO_LOCK_MINUTES: 1,
+  AUTO_LOCK_MINUTES: 10,
 
   // === DEBUG MODE ===
   // When true, logs unlock attempts and other debug info to console
