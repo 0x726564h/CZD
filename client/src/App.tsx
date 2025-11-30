@@ -6,7 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SettingsProvider } from "@/lib/settings-context";
 import { I18nProvider } from "@/lib/i18n";
-import { DisguiseProvider, useDisguise } from "@/lib/disguise-context";
+import { DisguiseProvider, useDisguise, loadDisguiseSettings } from "@/lib/disguise-context";
 import { SplashScreen } from "@/components/splash-screen";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { Loader2 } from "lucide-react";
@@ -64,6 +64,12 @@ function Router() {
 
 function App() {
   const [showSplash, setShowSplash] = useState(() => {
+    // If disguise mode is enabled, skip camera splash screen completely for privacy
+    const disguiseSettings = loadDisguiseSettings();
+    if (disguiseSettings.enabled) {
+      return false;
+    }
+    
     const hasSeenSplash = sessionStorage.getItem("hasSeenSplash");
     return !hasSeenSplash;
   });

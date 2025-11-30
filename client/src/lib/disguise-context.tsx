@@ -36,7 +36,7 @@ const defaultSettings: DisguiseSettings = {
 // Check if disguise mode is forced by config
 const isDisguiseModeForced = CONFIG.DISGUISE_MODE;
 
-function loadSettings(): DisguiseSettings {
+export function loadDisguiseSettings(): DisguiseSettings {
   // If disguise mode is forced by env var, always enable it
   if (isDisguiseModeForced) {
     return { ...defaultSettings, enabled: true };
@@ -76,9 +76,9 @@ function updateTitle(isDisguised: boolean): void {
 }
 
 export function DisguiseProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<DisguiseSettings>(loadSettings);
+  const [settings, setSettings] = useState<DisguiseSettings>(loadDisguiseSettings);
   const [isDisguised, setIsDisguised] = useState(() => {
-    const saved = loadSettings();
+    const saved = loadDisguiseSettings();
     return saved.enabled;
   });
   
