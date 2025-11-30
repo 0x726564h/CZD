@@ -30,11 +30,17 @@ function DisguiseRedirect({ children }: { children: React.ReactNode }) {
   const [location, navigate] = useLocation();
   const { settings, isDisguised } = useDisguise();
   
+  const shouldRedirectToGame = settings.enabled && isDisguised && location === "/";
+  
   useEffect(() => {
-    if (settings.enabled && isDisguised && location === "/") {
-      navigate("/disguise-game");
+    if (shouldRedirectToGame) {
+      navigate("/disguise-game", { replace: true });
     }
-  }, [settings.enabled, isDisguised, location, navigate]);
+  }, [shouldRedirectToGame, navigate]);
+  
+  if (shouldRedirectToGame) {
+    return <PageLoader />;
+  }
   
   return <>{children}</>;
 }

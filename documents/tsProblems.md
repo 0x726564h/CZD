@@ -99,16 +99,19 @@
   - Main `camera/index.tsx` now orchestrates the extracted components
 
 ### 2.3 Game Logic Mixed with UI
-**Location:** `client/src/components/game-2048.tsx` (470 lines)
+**Location:** `client/src/components/game-2048.tsx` (was 519 lines, now 293 lines)
 **Problem:** Game state management and rendering logic are tightly coupled.
 **Recommendation:** Separate game logic into a custom hook.
+**Status:** ✅ RESOLVED in Session 12 - Component properly decomposed
 
 - [x] Create `useGame2048()` hook with pure game logic
-  - Created `client/src/hooks/use-game-2048.ts` with all game state and logic
+  - Created `client/src/hooks/use-game-2048.ts` (212 lines) with all game state and logic
 - [x] Export game functions (move, canMove, hasWon, etc.) as pure functions
   - Pure functions exported: createEmptyGrid, addRandomTile, rotateGrid, moveLeft, move, checkGameOver, checkWin
 - [x] Keep component focused on rendering and event handling
-  - game-2048.tsx reduced from 483 to ~290 lines (40% reduction)
+  - Session 12: game-2048.tsx reduced from 519 to 293 lines (44% reduction)
+  - Extracted: `useSecretGesture` hook (92 lines), `usePWABanner` hook (48 lines)
+  - Extracted: `PatternOverlay` component (61 lines), `PWAInstallBanner` component (90 lines)
 - [x] Add unit tests for game logic
   - Created `client/src/hooks/use-game-2048.test.ts` with 31 tests
   - Installed vitest framework, all tests passing
@@ -1056,4 +1059,56 @@ Analyzed all custom hooks for usage across the codebase:
 ✅ Unit tests added for game logic (31 tests)
 ✅ Dead CSS removed
 ✅ No LSP errors
+✅ Application running on port 5000
+
+---
+
+## Session 12 Summary (Game2048 Decomposition & Bug Fixes)
+**Completed in this session:**
+
+### 1. Game2048 Component Decomposition (2.3 - Reopened & Fixed)
+**Issue discovered:** game-2048.tsx had regressed to 519 lines (document claimed ~290)
+
+**Extracted hooks and components:**
+- `client/src/hooks/use-secret-gesture.ts` (92 lines) - Secret tap and pattern unlock logic
+- `client/src/hooks/use-pwa-banner.ts` (48 lines) - PWA install banner state management
+- `client/src/components/pattern-overlay.tsx` (61 lines) - Pattern lock overlay UI
+- `client/src/components/pwa-install-banner.tsx` (90 lines) - PWA install banner UI
+
+**Result:** game-2048.tsx reduced from 519 to 293 lines (44% reduction)
+
+### 2. Critical Bug Fix: Disguise Mode Loading Animation
+**Bug:** When disguise mode was enabled, the camera loading animation was briefly shown before redirecting to the game
+**Root cause:** DisguiseRedirect used useEffect for navigation, causing children to render first
+**Fix:** Added early return with PageLoader when redirect is pending, preventing camera page from starting to load
+**Location:** `client/src/App.tsx` (DisguiseRedirect component)
+
+### 3. Hardcoded Strings Fixed (8.4)
+**Added missing i18n keys:**
+- `t.gallery.filtersLabel` - "Filters:" / "Фильтры:"
+- `t.gallery.active` - "Active" / "Активен"
+**Updated components:**
+- `GalleryFilters.tsx` - Now uses `t.gallery.filtersLabel`
+- `GalleryHeader.tsx` - Now uses `t.gallery.active`
+
+### Files Created:
+- `client/src/hooks/use-secret-gesture.ts` - Secret gesture handling hook
+- `client/src/hooks/use-pwa-banner.ts` - PWA banner state hook
+- `client/src/components/pattern-overlay.tsx` - Pattern lock overlay component
+- `client/src/components/pwa-install-banner.tsx` - PWA install banner component
+
+### Files Modified:
+- `client/src/components/game-2048.tsx` - Reduced from 519 to 293 lines
+- `client/src/App.tsx` - Fixed disguise mode redirect bug
+- `client/src/lib/i18n/en.ts` - Added filtersLabel, active keys
+- `client/src/lib/i18n/ru.ts` - Added filtersLabel, active keys
+- `client/src/pages/gallery/components/GalleryHeader.tsx` - Use i18n for "Active"
+- `client/src/pages/gallery/components/GalleryFilters.tsx` - Use i18n for "Filters:"
+- `documents/tsProblems.md` - Updated 2.3 section and added Session 12 summary
+
+### Current Project Status:
+✅ Game2048 properly decomposed (293 lines, was 519)
+✅ Disguise mode bug fixed
+✅ All hardcoded strings in gallery fixed
+✅ 31 tests passing
 ✅ Application running on port 5000

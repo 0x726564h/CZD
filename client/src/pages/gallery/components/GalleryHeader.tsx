@@ -40,6 +40,7 @@ interface GalleryHeaderProps {
       hasLocation: string;
       hasNote: string;
       clearFilters: string;
+      active: string;
       uploadFolder: string;
       uploadAll: string;
       getLinks: string;
@@ -147,7 +148,7 @@ export const GalleryHeader = memo(function GalleryHeader({
                   >
                     <MapPin className="w-4 h-4 mr-2" />
                     {t.gallery.hasLocation}
-                    {filter.hasLocation && <span className="ml-auto text-primary">Active</span>}
+                    {filter.hasLocation && <span className="ml-auto text-primary">{t.gallery.active}</span>}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={onToggleNoteFilter}
@@ -155,7 +156,7 @@ export const GalleryHeader = memo(function GalleryHeader({
                   >
                     <FileText className="w-4 h-4 mr-2" />
                     {t.gallery.hasNote}
-                    {filter.hasNote && <span className="ml-auto text-primary">Active</span>}
+                    {filter.hasNote && <span className="ml-auto text-primary">{t.gallery.active}</span>}
                   </DropdownMenuItem>
                   {(filter.hasLocation || filter.hasNote) && (
                     <>

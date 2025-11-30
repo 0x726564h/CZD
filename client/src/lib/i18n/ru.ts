@@ -64,6 +64,8 @@ export const ru: Translations = {
     hasLocation: "С геолокацией",
     hasNote: "С заметкой",
     clearFilters: "Сбросить фильтры",
+    filtersLabel: "Фильтры:",
+    active: "Активен",
     uploadFolder: "Загрузить папку",
     uploadAll: "Загрузить все фото",
     getLinks: "Получить ссылки",

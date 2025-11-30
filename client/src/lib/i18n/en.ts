@@ -62,6 +62,8 @@ export const en = {
     hasLocation: "Has Location",
     hasNote: "Has Note",
     clearFilters: "Clear Filters",
+    filtersLabel: "Filters:",
+    active: "Active",
     uploadFolder: "Upload folder",
     uploadAll: "Upload all photos",
     getLinks: "Get Links",

@@ -9,6 +9,7 @@ interface GalleryFiltersProps {
     gallery: {
       hasLocation: string;
       hasNote: string;
+      filtersLabel: string;
     };
   };
 }
@@ -25,7 +26,7 @@ export const GalleryFilters = memo(function GalleryFilters({
 
   return (
     <div className="flex items-center gap-2 px-4 py-2 border-b border-border">
-      <span className="text-xs text-muted-foreground">Filters:</span>
+      <span className="text-xs text-muted-foreground">{t.gallery.filtersLabel}</span>
       {filter.hasLocation && (
         <Badge variant="secondary" className="text-xs gap-1">
           <MapPin className="w-3 h-3" />
