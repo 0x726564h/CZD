@@ -2,7 +2,7 @@ import { memo, useState, useEffect } from "react";
 import { MapPin, Compass, Mountain, Target, Signal, Clock } from "lucide-react";
 import { formatCoordinate, formatAltitude, formatAccuracy, getAccuracyLevel } from "@/hooks/use-geolocation";
 import { formatHeading, getCardinalDirection } from "@/hooks/use-orientation";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type Translations } from "@/lib/i18n";
 
 interface MetadataOverlayProps {
   latitude: number | null;
@@ -17,7 +17,7 @@ interface MetadataOverlayProps {
   accuracyLimit?: number;
 }
 
-function formatLastUpdate(lastUpdate: number | undefined, t: any): string {
+function formatLastUpdate(lastUpdate: number | undefined, t: Translations): string {
   if (!lastUpdate) return "---";
   const seconds = Math.floor((Date.now() - lastUpdate) / 1000);
   if (seconds < 1) return t.components.metadata.live;

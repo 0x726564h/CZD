@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { useLocation, useRoute } from "wouter";
 import { 
   ArrowLeft, 
@@ -10,10 +10,12 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { getPhoto, getPhotoIds, createCleanImageBlob } from "@/lib/db";
+import { PageLoader } from "@/components/page-loader";
+import { createCleanImageBlob } from "@/lib/db";
 import { usePhotoMutations } from "@/hooks/use-photo-mutations";
+import { usePhotoNavigator } from "@/hooks/use-photo-navigator";
 import { useI18n } from "@/lib/i18n";
-import type { Photo } from "@shared/schema";
+import { useState } from "react";
 
 export default function PhotoDetailPage() {
   const [, params] = useRoute("/photo/:id");
@@ -23,56 +25,20 @@ export default function PhotoDetailPage() {
   
   const photoId = params?.id;
   
-  const [photo, setPhoto] = useState<Photo | null>(null);
-  const [allPhotoIds, setAllPhotoIds] = useState<string[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const {
+    photo,
+    isLoading,
+    currentIndex,
+    total,
+    hasPrevious,
+    hasNext,
+    goToPrevious,
+    goToNext,
+    refreshIds,
+  } = usePhotoNavigator(photoId);
+
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
-  // Load photo and all photo IDs for navigation
-  useEffect(() => {
-    const loadPhoto = async () => {
-      if (!photoId) return;
-      
-      setIsLoading(true);
-      try {
-        const [loadedPhoto, photoIds] = await Promise.all([
-          getPhoto(photoId),
-          getPhotoIds("newest"),
-        ]);
-        
-        if (loadedPhoto) {
-          setPhoto(loadedPhoto);
-        }
-        
-        setAllPhotoIds(photoIds);
-      } catch (error) {
-        console.error("Load error:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    loadPhoto();
-  }, [photoId]);
-
-  // Get current index and navigation
-  const currentIndex = photoId ? allPhotoIds.indexOf(photoId) : -1;
-  const hasPrevious = currentIndex > 0;
-  const hasNext = currentIndex < allPhotoIds.length - 1;
-
-  const goToPrevious = useCallback(() => {
-    if (hasPrevious) {
-      navigate(`/photo/${allPhotoIds[currentIndex - 1]}`);
-    }
-  }, [hasPrevious, allPhotoIds, currentIndex, navigate]);
-
-  const goToNext = useCallback(() => {
-    if (hasNext) {
-      navigate(`/photo/${allPhotoIds[currentIndex + 1]}`);
-    }
-  }, [hasNext, allPhotoIds, currentIndex, navigate]);
-
-  // Handle keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "ArrowLeft") {
@@ -88,18 +54,18 @@ export default function PhotoDetailPage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [goToPrevious, goToNext, navigate]);
 
-  // Delete photo
   const handleDelete = useCallback(async () => {
     if (!photoId) return;
     
     const result = await deletePhotoById(photoId);
     
     if (result.success) {
-      // Navigate to next photo or gallery
-      if (hasNext) {
-        navigate(`/photo/${allPhotoIds[currentIndex + 1]}`);
+      await refreshIds();
+      
+      if (hasNext && total > 1) {
+        goToNext();
       } else if (hasPrevious) {
-        navigate(`/photo/${allPhotoIds[currentIndex - 1]}`);
+        goToPrevious();
       } else {
         navigate("/gallery");
       }
@@ -108,9 +74,8 @@ export default function PhotoDetailPage() {
     }
     
     setShowDeleteDialog(false);
-  }, [photoId, deletePhotoById, hasNext, hasPrevious, allPhotoIds, currentIndex, navigate]);
+  }, [photoId, deletePhotoById, hasNext, hasPrevious, total, goToNext, goToPrevious, navigate, refreshIds]);
 
-  // Export photo (download without EXIF)
   const handleExport = useCallback(async () => {
     if (!photo) return;
     
@@ -129,7 +94,6 @@ export default function PhotoDetailPage() {
     }
   }, [photo]);
 
-  // Share photo
   const handleShare = useCallback(async () => {
     if (!photo || !navigator.share) return;
     
@@ -146,14 +110,10 @@ export default function PhotoDetailPage() {
         console.error("Share error:", error);
       }
     }
-  }, [photo]);
+  }, [photo, t.photoDetail.shareTitle]);
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+    return <PageLoader variant="fullscreen" />;
   }
 
   if (!photo) {
@@ -172,7 +132,6 @@ export default function PhotoDetailPage() {
 
   return (
     <div className="fixed inset-0 bg-black">
-      {/* Fullscreen photo display */}
       <img
         src={photo.imageData}
         alt={t.gallery.photo}
@@ -180,7 +139,6 @@ export default function PhotoDetailPage() {
         data-testid="photo-image"
       />
 
-      {/* Navigation arrows */}
       {hasPrevious && (
         <Button
           variant="ghost"
@@ -218,7 +176,7 @@ export default function PhotoDetailPage() {
           </Button>
 
           <div className="text-sm text-white/80">
-            {currentIndex + 1} / {allPhotoIds.length}
+            {currentIndex + 1} / {total}
           </div>
 
           <div className="flex items-center gap-1">
@@ -255,7 +213,6 @@ export default function PhotoDetailPage() {
         </div>
       </header>
 
-      {/* Delete confirmation dialog */}
       <ConfirmDialog
         open={showDeleteDialog}
         onOpenChange={setShowDeleteDialog}

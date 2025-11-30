@@ -76,7 +76,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 }
 
-function ErrorBoundaryContent({ error, onRetry, onResetForNavigation }: any) {
+interface ErrorBoundaryContentProps {
+  error: Error | null;
+  onRetry: () => void;
+  onResetForNavigation: () => void;
+}
+
+function ErrorBoundaryContent({ error, onRetry, onResetForNavigation }: ErrorBoundaryContentProps) {
   const { t } = useI18n();
   
   return (
